@@ -8,6 +8,21 @@ export interface RepoConfig {
   descOverride?: string;
 }
 
+/** A project that lives somewhere other than a public GitHub repo (a deployed app, for instance). */
+export interface ManualProjectConfig {
+  name: string;
+  description: string;
+  url: string;
+  role: string;
+  language?: string;
+  /** Short label shown instead of GitHub metadata, e.g. the live host. */
+  live?: string;
+  /** One line on why it exists. */
+  why?: string;
+}
+
+export type ProjectConfig = RepoConfig | ManualProjectConfig;
+
 export interface Project {
   name: string;
   description: string;
@@ -16,6 +31,12 @@ export interface Project {
   language: string | null;
   stars: number;
   updatedAt: string | null;
+  live?: string;
+  why?: string;
+}
+
+function isManual(p: ProjectConfig): p is ManualProjectConfig {
+  return !('repo' in p);
 }
 
 const CACHE_PATH = resolve('src/data/projects-cache.json');
@@ -38,12 +59,27 @@ function writeCache(repos: RepoConfig[], cache: Record<string, any>) {
   } catch {}
 }
 
-export async function fetchProjects(repos: RepoConfig[]): Promise<Project[]> {
+export async function fetchProjects(configs: ProjectConfig[]): Promise<Project[]> {
   const cache = readCache();
   let cacheUpdated = false;
+  const repos = configs.filter((c): c is RepoConfig => !isManual(c));
 
   const projects = await Promise.all(
-    repos.map(async ({ repo, role, nameOverride, descOverride }) => {
+    configs.map(async (config) => {
+      if (isManual(config)) {
+        return {
+          name: config.name,
+          description: config.description,
+          url: config.url,
+          role: config.role,
+          language: config.language ?? null,
+          stars: 0,
+          updatedAt: null,
+          live: config.live,
+          why: config.why,
+        } satisfies Project;
+      }
+      const { repo, role, nameOverride, descOverride } = config;
       const cached = cache[repo];
       try {
         const res = await fetch(`https://api.github.com/repos/${repo}`, {

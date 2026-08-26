@@ -1,4 +1,4 @@
 export const features = {
   blog: false,
-  projects: false,
+  projects: true,
 };

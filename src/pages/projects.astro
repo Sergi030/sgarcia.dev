@@ -6,6 +6,15 @@ import { features } from '../config';
 if (!features.projects) return Astro.redirect('/404');
 
 const projects = await fetchProjects([
+  {
+    name: 'Mapa Póster',
+    description: 'Map-poster editor: search a place, pick a style, layout and typography, and download a print-ready PNG/JPG/PDF at 300 dpi. Vector tiles from OpenStreetMap, rendered in the browser with MapLibre — no account, no backend, no watermark.',
+    why: 'Built out of sheer indignation at seeing services charge €50 for what is, in the end, a PNG.',
+    url: 'https://maps.sgarcia.dev',
+    role: 'author',
+    language: 'TypeScript',
+    live: 'maps.sgarcia.dev',
+  },
   { repo: 'Sergi030/vim-sisa-syntax', role: 'author' },
   { repo: 'Sergi030/dotfiles', role: 'author' },
   { repo: 'Sergi030/personal-webpage', role: 'author', nameOverride: 'sgarcia.dev', descOverride: 'This website. A personal blog built with Astro, Tailwind CSS 4, and deployed to GitHub Pages.' },
@@ -58,9 +67,20 @@ const projects = await fetchProjects([
           <p class="text-sm text-[var(--text-muted)] mb-3 leading-relaxed">
             {project.description}
           </p>
+          {project.why && (
+            <p class="font-mono text-xs text-[var(--text-muted)] mb-3 leading-relaxed">
+              <span class="text-[var(--accent)] opacity-60">#</span> why: {project.why}
+            </p>
+          )}
 
           <!-- GitHub metadata -->
           <div class="flex items-center gap-4 font-mono text-[11px] text-[var(--text-muted)]">
+            {project.live && (
+              <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                live · {project.live}
+              </span>
+            )}
             {project.language && (
               <span class="flex items-center gap-1.5">
                 <span class="w-2.5 h-2.5 rounded-full" style={`background: ${langColors[project.language] || '#888'}`}></span>
